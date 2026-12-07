@@ -1,10 +1,10 @@
-module github.com/heliantheon/aegis-go/application
+module github.com/heliantheons/aegis-go/application
 
 go 1.26
 
 require (
 	github.com/go-json-experiment/json v0.0.0-20260214004413-d219187c3433
-	github.com/heliantheon/aegis-go/utilities v0.0.2
+	github.com/heliantheons/aegis-go/utilities v0.0.3
 )
 
 require (
@@ -15,4 +15,4 @@ require (
 	golang.org/x/sys v0.40.0 // indirect
 )
 
-replace github.com/heliantheon/aegis-go/utilities => ../utilities
+replace github.com/heliantheons/aegis-go/utilities => ../utilities

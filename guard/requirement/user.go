@@ -3,8 +3,8 @@ package requirement
 import (
 	"context"
 
-	"github.com/heliantheon/aegis-go/guard"
-	"github.com/heliantheon/aegis-go/utilities/errors"
+	"github.com/heliantheons/aegis-go/guard"
+	"github.com/heliantheons/aegis-go/utilities/errors"
 )
 
 type userRequirement struct{}

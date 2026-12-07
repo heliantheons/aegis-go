@@ -8,8 +8,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/heliantheon/aegis-go/utilities/errors"
-	"github.com/heliantheon/aegis-go/utilities/relation"
+	"github.com/heliantheons/aegis-go/utilities/errors"
+	"github.com/heliantheons/aegis-go/utilities/relation"
 )
 
 // Gin 框架适配器。

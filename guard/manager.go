@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/heliantheon/aegis-go/service"
-	"github.com/heliantheon/aegis-go/utilities/key"
+	"github.com/heliantheons/aegis-go/service"
+	"github.com/heliantheons/aegis-go/utilities/key"
 )
 
 const serviceSeedSize = 48

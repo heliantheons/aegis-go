@@ -12,10 +12,10 @@ import (
 
 	"github.com/go-json-experiment/json"
 
-	"github.com/heliantheon/aegis-go/utilities/client"
-	"github.com/heliantheon/aegis-go/utilities/issuer"
-	"github.com/heliantheon/aegis-go/utilities/key"
-	tokendef "github.com/heliantheon/aegis-go/utilities/token"
+	"github.com/heliantheons/aegis-go/utilities/client"
+	"github.com/heliantheons/aegis-go/utilities/issuer"
+	"github.com/heliantheons/aegis-go/utilities/key"
+	tokendef "github.com/heliantheons/aegis-go/utilities/token"
 )
 
 const maxResponseBody = 1 << 20
