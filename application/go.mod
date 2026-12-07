@@ -4,7 +4,7 @@ go 1.26
 
 require (
 	github.com/go-json-experiment/json v0.0.0-20260214004413-d219187c3433
-	github.com/heliantheons/aegis-go/utilities v0.0.3
+	github.com/heliantheons/aegis-go/utilities v0.0.4
 )
 
 require (

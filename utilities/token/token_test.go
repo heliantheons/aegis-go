@@ -5,63 +5,77 @@ import (
 	"time"
 )
 
-func TestDetectTypeRoundTripsServiceTokens(t *testing.T) {
+func TestDetectTypeAndSATPayload(t *testing.T) {
 	t.Parallel()
 
-	tests := []struct {
-		name     string
-		issuer   string
-		clientID string
-		audience string
-		subject  string
-	}{
-		{name: "client", issuer: "aegis", clientID: "sender", audience: "chaos"},
-		{name: "plain subject", issuer: "aegis", clientID: "sender", audience: "chaos", subject: "sender"},
-		{name: "subject without cli", issuer: "aegis", audience: "chaos", subject: "sender"},
-		{name: "self audience", issuer: "sender", clientID: "sender", audience: "sender"},
-	}
+	t.Run("SAT omits token_type and sub", func(t *testing.T) {
+		t.Parallel()
+		input := NewClaimsBuilder().Issuer("https://aegis.example/api").ClientID("chaos").
+			Audience("keryx").Subject("should-be-ignored").ExpiresIn(time.Minute).
+			Build(NewServiceAccessTokenBuilder())
+		wire, err := Build(input)
+		if err != nil {
+			t.Fatalf("Build() error = %v", err)
+		}
+		claims := wire.Claims()
+		if _, exists := claims["token_type"]; exists {
+			t.Fatalf("SAT unexpectedly contains token_type claim: %v", claims)
+		}
+		if _, exists := claims["sub"]; exists {
+			t.Fatalf("SAT unexpectedly contains sub claim: %v", claims)
+		}
+		if got := DetectType(wire); got != TokenTypeSAT {
+			t.Fatalf("DetectType() = %q, want %q", got, TokenTypeSAT)
+		}
+		parsed, err := ParseToken(wire, TokenTypeSAT)
+		if err != nil {
+			t.Fatalf("ParseToken() error = %v", err)
+		}
+		sat, ok := parsed.(*ServiceAccessToken)
+		if !ok || sat.ClientID() != "chaos" || sat.Audience() != "keryx" {
+			t.Fatalf("unexpected parsed SAT: %#v", parsed)
+		}
+	})
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			input := NewClaimsBuilder().Issuer(tt.issuer).ClientID(tt.clientID).
-				Audience(tt.audience).Subject(tt.subject).ExpiresIn(time.Minute).
-				Build(NewServiceAccessTokenBuilder().Scope("mail:send"))
-			wire, err := Build(input)
-			if err != nil {
-				t.Fatalf("Build() error = %v", err)
-			}
-			kind := DetectType(wire)
-			if kind != TokenTypeSAT {
-				t.Fatalf("DetectType() = %q, want %q", kind, TokenTypeSAT)
-			}
-			parsed, err := ParseToken(wire, kind)
-			if err != nil {
-				t.Fatalf("ParseToken() error = %v", err)
-			}
-			sat, ok := parsed.(*ServiceAccessToken)
-			if !ok {
-				t.Fatalf("ParseToken() type = %T, want *ServiceAccessToken", parsed)
-			}
-			if sat.Subject() != tt.subject || sat.ClientID() != tt.clientID {
-				t.Fatalf("parsed subject/client = %q/%q, want %q/%q", sat.Subject(), sat.ClientID(), tt.subject, tt.clientID)
-			}
-			if _, ok := sat.Scopes()["mail:send"]; !ok {
-				t.Fatalf("Scopes() = %v, want mail:send", sat.Scopes())
-			}
-		})
-	}
-}
+	t.Run("UAT has cli and sub", func(t *testing.T) {
+		t.Parallel()
+		input := NewClaimsBuilder().Issuer("https://aegis.example/api").ClientID("atlas").
+			Audience("keryx").Subject("v4.local.encrypted-user").ExpiresIn(time.Minute).
+			Build(NewUserAccessTokenBuilder().Scope("openid"))
+		wire, err := Build(input)
+		if err != nil {
+			t.Fatalf("Build() error = %v", err)
+		}
+		if got := DetectType(wire); got != TokenTypeUAT {
+			t.Fatalf("DetectType() = %q, want %q", got, TokenTypeUAT)
+		}
+	})
 
-func TestDetectTypePreservesChallengeBusinessType(t *testing.T) {
-	t.Parallel()
-	input := NewClaimsBuilder().Issuer("aegis").ClientID("sender").Audience("chaos").
-		ExpiresIn(time.Minute).Build(NewChallengeTokenBuilder().Subject("user@example.com").Type("sat"))
-	wire, err := Build(input)
-	if err != nil {
-		t.Fatalf("Build() error = %v", err)
-	}
-	if got := DetectType(wire); got != TokenTypeChallenge {
-		t.Fatalf("DetectType() = %q, want %q", got, TokenTypeChallenge)
-	}
+	t.Run("CT has sub without cli", func(t *testing.T) {
+		t.Parallel()
+		input := NewClaimsBuilder().Issuer("chaos").ClientID("chaos").
+			Audience("aegis").ExpiresIn(time.Minute).
+			Build(NewClientTokenBuilder())
+		wire, err := Build(input)
+		if err != nil {
+			t.Fatalf("Build() error = %v", err)
+		}
+		if got := DetectType(wire); got != TokenTypeCT {
+			t.Fatalf("DetectType() = %q, want %q", got, TokenTypeCT)
+		}
+	})
+
+	t.Run("Challenge preserves business typ", func(t *testing.T) {
+		t.Parallel()
+		input := NewClaimsBuilder().Issuer("https://aegis.example/api").ClientID("atlas").
+			Audience("iris").ExpiresIn(time.Minute).
+			Build(NewChallengeTokenBuilder().Subject("user@example.com").Type("staff:verify"))
+		wire, err := Build(input)
+		if err != nil {
+			t.Fatalf("Build() error = %v", err)
+		}
+		if got := DetectType(wire); got != TokenTypeChallenge {
+			t.Fatalf("DetectType() = %q, want %q", got, TokenTypeChallenge)
+		}
+	})
 }

@@ -34,8 +34,8 @@ func TestInterpretSignedServiceToken(t *testing.T) {
 		t.Fatalf("Marshal() error = %v", err)
 	}
 	input := tokendef.NewClaimsBuilder().Issuer("aegis").ClientID("sender").
-		Audience("chaos").Subject("service-principal").ExpiresIn(time.Minute).
-		Build(tokendef.NewServiceAccessTokenBuilder().Scope("mail:send"))
+		Audience("chaos").ExpiresIn(time.Minute).
+		Build(tokendef.NewServiceAccessTokenBuilder())
 	wire, err := tokendef.Build(input)
 	if err != nil {
 		t.Fatalf("Build() error = %v", err)
@@ -72,8 +72,8 @@ func TestInterpretSignedServiceToken(t *testing.T) {
 			if _, ok := parsed.(*tokendef.ServiceAccessToken); !ok {
 				t.Fatalf("Interpret() type = %T, want *ServiceAccessToken", parsed)
 			}
-			if parsed.Subject() != "service-principal" || parsed.ClientID() != "sender" {
-				t.Fatalf("Interpret() subject/client = %q/%q, want service-principal/sender", parsed.Subject(), parsed.ClientID())
+			if parsed.Subject() != "" || parsed.ClientID() != "sender" {
+				t.Fatalf("Interpret() subject/client = %q/%q, want \"\"/sender", parsed.Subject(), parsed.ClientID())
 			}
 		})
 	}

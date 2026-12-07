@@ -33,6 +33,7 @@ func (s *SAT) Scope(scope string) *SAT {
 
 // build 实现 TokenTypeBuilder 接口
 func (s *SAT) Build(claims Claims) Token {
+	claims.subject = ""
 	return &ServiceAccessToken{
 		Claims: claims,
 		scope:  s.scope,
@@ -73,11 +74,10 @@ func (s *ServiceAccessToken) Build() (*paseto.Token, error) {
 	if err := s.SetStandardClaims(&t); err != nil {
 		return nil, fmt.Errorf("set standard claims: %w", err)
 	}
-	if err := t.Set(ClaimTokenType, string(TokenTypeSAT)); err != nil {
-		return nil, fmt.Errorf("set token type: %w", err)
-	}
-	if err := t.Set(ClaimScope, s.scope); err != nil {
-		return nil, fmt.Errorf("set scope: %w", err)
+	if s.scope != "" {
+		if err := t.Set(ClaimScope, s.scope); err != nil {
+			return nil, fmt.Errorf("set scope: %w", err)
+		}
 	}
 	return &t, nil
 }
