@@ -1,11 +1,10 @@
 package token
 
 const (
-	ClaimTokenType = "token_type"
-	ClaimType      = "typ"
-	ClaimCli       = "cli"
-	ClaimScope     = "scope"
-	ClaimAct       = "act"
+	ClaimType  = "typ"
+	ClaimCli   = "cli"
+	ClaimScope = "scope"
+	ClaimAct   = "act"
 
 	ScopeOpenID  = "openid"
 	ScopeProfile = "profile"
