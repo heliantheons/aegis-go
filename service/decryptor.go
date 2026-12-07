@@ -8,9 +8,9 @@ import (
 
 	"aidanwoods.dev/go-paseto"
 
-	"github.com/heliantheon/aegis-go/utilities/key"
-	pasetokit "github.com/heliantheon/aegis-go/utilities/paseto"
-	tokendef "github.com/heliantheon/aegis-go/utilities/token"
+	"github.com/heliantheons/aegis-go/utilities/key"
+	pasetokit "github.com/heliantheons/aegis-go/utilities/paseto"
+	tokendef "github.com/heliantheons/aegis-go/utilities/token"
 )
 
 var ErrDecryptFailed = pasetokit.ErrDecryptFailed

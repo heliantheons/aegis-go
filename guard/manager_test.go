@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/heliantheon/aegis-go/utilities/key"
+	"github.com/heliantheons/aegis-go/utilities/key"
 )
 
 func TestNewServiceTokenManagerValidatesConfiguration(t *testing.T) {

@@ -1,12 +1,12 @@
-module github.com/heliantheon/aegis-go/guard
+module github.com/heliantheons/aegis-go/guard
 
 go 1.26
 
 require (
 	github.com/gin-gonic/gin v1.10.0
 	github.com/go-json-experiment/json v0.0.0-20260214004413-d219187c3433
-	github.com/heliantheon/aegis-go/service v0.0.2
-	github.com/heliantheon/aegis-go/utilities v0.0.2
+	github.com/heliantheons/aegis-go/service v0.0.3
+	github.com/heliantheons/aegis-go/utilities v0.0.3
 	golang.org/x/sync v0.19.0
 )
 
@@ -42,6 +42,6 @@ require (
 )
 
 replace (
-	github.com/heliantheon/aegis-go/service => ../service
-	github.com/heliantheon/aegis-go/utilities => ../utilities
+	github.com/heliantheons/aegis-go/service => ../service
+	github.com/heliantheons/aegis-go/utilities => ../utilities
 )
