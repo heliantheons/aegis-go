@@ -8,3 +8,7 @@ Aegis Go 是一组跟 Aegis 打交道的 Go 库。没有单一入口，而是按
 
 Aegis Go is a set of Go libraries for working with Aegis. Rather than a single entry point, it's split into four independently versioned modules — `application`, `guard`, `service`, and `utilities` — so you only depend on the layer you actually use.
 
+## Token identification
+
+SSO is the internal self-issued session credential: `cli="sso"` and a non-empty `iss == aud` (Aegis uses `iss=aud="aegis"`). It shares the PASETO format and signing/verification components with other tokens; issuer/audience equality alone does not classify an ordinary client as SSO. SATs have `cli` without `sub`, UATs have both, and Challenge tokens carry business `typ`. Classification is only routing metadata; cryptographic verification and audience checks remain mandatory.
+
