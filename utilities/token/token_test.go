@@ -3,6 +3,8 @@ package token
 import (
 	"testing"
 	"time"
+
+	"aidanwoods.dev/go-paseto"
 )
 
 func TestDetectTypeAndSATPayload(t *testing.T) {
@@ -78,4 +80,36 @@ func TestDetectTypeAndSATPayload(t *testing.T) {
 			t.Fatalf("DetectType() = %q, want %q", got, TokenTypeChallenge)
 		}
 	})
+}
+
+func TestDetectTypeSSOIdentity(t *testing.T) {
+	t.Parallel()
+
+	for _, tt := range []struct {
+		name, issuer, audience, clientID, subject string
+		want                                      TokenType
+	}{
+		{"SSO self-issued by Aegis", "aegis", "aegis", "sso", "v4.local.identities", TokenTypeSSO},
+		{"self-equal ordinary client is SAT", "aegis", "aegis", "aegis", "", TokenTypeSAT},
+		{"self-equal ordinary client with subject is UAT", "aegis", "aegis", "aegis", "v4.local.user", TokenTypeUAT},
+		{"eventing SAT", "https://aegis.example/api", "keryx", "aegis", "", TokenTypeSAT},
+		{"SSO client without issuer", "", "aegis", "sso", "v4.local.identities", TokenTypeUAT},
+		{"SSO client without audience", "aegis", "", "sso", "v4.local.identities", TokenTypeUAT},
+		{"SSO client with unequal issuer and audience", "aegis", "keryx", "sso", "v4.local.identities", TokenTypeUAT},
+		{"equal issuer and audience without cli is CT", "aegis", "aegis", "", "aegis", TokenTypeCT},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			wire := paseto.NewToken()
+			wire.SetIssuer(tt.issuer)
+			wire.SetAudience(tt.audience)
+			wire.SetSubject(tt.subject)
+			if err := wire.Set(ClaimCli, tt.clientID); err != nil {
+				t.Fatal(err)
+			}
+			if got := DetectType(&wire); got != tt.want {
+				t.Fatalf("DetectType() = %q, want %q", got, tt.want)
+			}
+		})
+	}
 }

@@ -77,7 +77,7 @@ const (
 )
 
 // DetectType infers the token type from claims.
-// Rules: iss==aud==cli → SSO, has typ → Challenge, has cli+sub → UAT, has cli → SAT, otherwise → CT.
+// Rules: cli=sso with non-empty iss==aud → SSO, has typ → Challenge, has cli+sub → UAT, has cli → SAT, otherwise → CT.
 func DetectType(t *paseto.Token) TokenType {
 	iss, err := t.GetIssuer()
 	if err != nil {
@@ -92,7 +92,7 @@ func DetectType(t *paseto.Token) TokenType {
 		cli = ""
 	}
 
-	if iss != "" && iss == aud && iss == cli {
+	if cli == "sso" && iss != "" && iss == aud {
 		return TokenTypeSSO
 	}
 
