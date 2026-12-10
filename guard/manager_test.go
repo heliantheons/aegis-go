@@ -3,6 +3,7 @@ package guard
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/heliantheons/aegis-go/utilities/key"
@@ -10,20 +11,25 @@ import (
 
 func TestNewServiceTokenManagerValidatesConfiguration(t *testing.T) {
 	tests := []struct {
-		name     string
-		endpoint string
-		audience string
-		seed     []byte
+		name        string
+		endpoint    string
+		audience    string
+		seed        []byte
+		wantErrPart string
 	}{
-		{name: "missing endpoint", audience: "hermes", seed: make([]byte, serviceSeedSize)},
-		{name: "missing audience", endpoint: "https://aegis.example.com/api", seed: make([]byte, serviceSeedSize)},
-		{name: "invalid seed", endpoint: "https://aegis.example.com/api", audience: "hermes", seed: make([]byte, serviceSeedSize-1)},
+		{name: "missing endpoint", audience: "hermes", seed: make([]byte, serviceSeedSize), wantErrPart: "aegis endpoint"},
+		{name: "missing audience", endpoint: "https://aegis.example.com/api", seed: make([]byte, serviceSeedSize), wantErrPart: "aegis audience"},
+		{name: "invalid seed", endpoint: "https://aegis.example.com/api", audience: "hermes", seed: make([]byte, serviceSeedSize-1), wantErrPart: "服务密钥长度错误"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if err := NewServiceTokenManager(tt.endpoint, tt.audience, tt.seed); err == nil {
+			err := NewServiceTokenManager(tt.endpoint, tt.audience, tt.seed)
+			if err == nil {
 				t.Fatal("expected configuration error")
+			}
+			if !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Fatalf("NewServiceTokenManager() error = %q, want substring %q", err.Error(), tt.wantErrPart)
 			}
 		})
 	}

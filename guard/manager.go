@@ -24,7 +24,7 @@ func NewTokenManager(endpoint string, seedProvider key.Provider) {
 func NewServiceTokenManager(endpoint, audience string, seed []byte) error {
 	endpoint = strings.TrimRight(strings.TrimSpace(endpoint), "/")
 	if endpoint == "" {
-		return fmt.Errorf("aegis issuer 未配置")
+		return fmt.Errorf("aegis endpoint 未配置")
 	}
 	if strings.TrimSpace(audience) == "" {
 		return fmt.Errorf("aegis audience 未配置")
