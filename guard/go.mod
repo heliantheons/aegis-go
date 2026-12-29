@@ -6,7 +6,7 @@ require (
 	github.com/gin-gonic/gin v1.10.0
 	github.com/go-json-experiment/json v0.0.0-20260214004413-d219187c3433
 	github.com/heliantheons/aegis-go/service v0.0.4
-	github.com/heliantheons/aegis-go/utilities v0.0.6
+	github.com/heliantheons/aegis-go/utilities v0.0.7
 	golang.org/x/sync v0.19.0
 )
 
