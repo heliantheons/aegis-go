@@ -53,7 +53,7 @@ func Authenticate(r *http.Request) (*TokenContext, error) {
 }
 
 func parseChallengeToken(r *http.Request, manager *service.Manager, expectedAudience string) *tokendef.ChallengeToken {
-	challengeStr := client.ExtractToken(r.Header.Get(client.ChallengeTokenHeader))
+	challengeStr := strings.TrimSpace(r.Header.Get(client.ChallengeTokenHeader))
 	if challengeStr == "" {
 		return nil
 	}

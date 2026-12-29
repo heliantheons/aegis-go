@@ -150,8 +150,8 @@ func ParseChallengeToken(pasetoToken *paseto.Token) (*ChallengeToken, error) {
 	}
 
 	var chn string
-	if err := pasetoToken.Get(ClaimChannel, &chn); err != nil {
-		chn = ""
+	if err := pasetoToken.Get(ClaimChannel, &chn); err != nil || !ChannelType(chn).IsValid() {
+		return nil, fmt.Errorf("%w: invalid or missing chn", ErrMissingClaims)
 	}
 
 	return &ChallengeToken{
@@ -181,10 +181,11 @@ func (c *ChallengeToken) Build() (*paseto.Token, error) {
 			return nil, fmt.Errorf("set typ: %w", err)
 		}
 	}
-	if c.channel != "" {
-		if err := t.Set(ClaimChannel, string(c.channel)); err != nil {
-			return nil, fmt.Errorf("set chn: %w", err)
-		}
+	if !c.channel.IsValid() {
+		return nil, fmt.Errorf("%w: invalid or missing chn", ErrMissingClaims)
+	}
+	if err := t.Set(ClaimChannel, string(c.channel)); err != nil {
+		return nil, fmt.Errorf("set chn: %w", err)
 	}
 	return &t, nil
 }

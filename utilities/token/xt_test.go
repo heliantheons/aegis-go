@@ -98,4 +98,16 @@ func TestChallengeTokenRoundTrip(t *testing.T) {
 	if parsed.Channel() != ChannelTypeEmailOTP {
 		t.Fatalf("Channel() = %q, want %q", parsed.Channel(), ChannelTypeEmailOTP)
 	}
+
+	missingChannel := NewClaimsBuilder().
+		Issuer("https://aegis.example/api").
+		ClientID("piris").
+		Audience("iris").
+		ExpiresIn(5 * time.Minute).
+		Build(NewChallengeTokenBuilder().
+			Subject("alice@example.com").
+			Type("mfa:verify"))
+	if _, err := Build(missingChannel); err == nil {
+		t.Fatal("Build() without chn unexpectedly succeeded")
+	}
 }
