@@ -32,3 +32,15 @@ func TrimBearer(s string) string {
 	}
 	return ""
 }
+
+// ExtractToken 从请求头值提取 token：兼容 "Bearer <token>" 与裸 "<token>"。
+func ExtractToken(s string) string {
+	trimmed := strings.TrimSpace(s)
+	if trimmed == "" {
+		return ""
+	}
+	if bearer := TrimBearer(trimmed); bearer != "" {
+		return strings.TrimSpace(bearer)
+	}
+	return trimmed
+}
