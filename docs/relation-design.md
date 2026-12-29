@@ -242,8 +242,9 @@ reqr.AllOf(
 ### 其他 Requirement
 
 ```go
-reqr.Factor(types ...string)   // 要求携带 ChallengeToken 且 type 匹配
-reqr.User()                     // 要求 token 为已 Identified 的 UserAccessToken
+reqr.Factor(channels ...token.ChannelType) // 要求携带 ChallengeToken 且验证手段（chn）匹配
+reqr.ChallengeType(types ...string)        // 要求携带 ChallengeToken 且业务场景（typ）匹配
+reqr.User()                                // 要求 token 为已 Identified 的 UserAccessToken
 ```
 
 ## 参数绑定

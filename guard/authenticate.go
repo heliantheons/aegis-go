@@ -42,18 +42,18 @@ func Authenticate(r *http.Request) (*TokenContext, error) {
 		return nil, err
 	}
 
-	ct := parseChallengeToken(r, manager)
-
 	at, ok := t.(tokendef.AccessToken)
 	if !ok {
 		return nil, fmt.Errorf("token type %T does not implement AccessToken", t)
 	}
 
+	ct := parseChallengeToken(r, manager, at.Audience())
+
 	return &TokenContext{AccessToken: at, ChallengeToken: ct}, nil
 }
 
-func parseChallengeToken(r *http.Request, manager *service.Manager) *tokendef.ChallengeToken {
-	challengeStr := client.TrimBearer(r.Header.Get(client.ChallengeTokenHeader))
+func parseChallengeToken(r *http.Request, manager *service.Manager, expectedAudience string) *tokendef.ChallengeToken {
+	challengeStr := client.ExtractToken(r.Header.Get(client.ChallengeTokenHeader))
 	if challengeStr == "" {
 		return nil
 	}
@@ -64,7 +64,7 @@ func parseChallengeToken(r *http.Request, manager *service.Manager) *tokendef.Ch
 	}
 
 	cAud, err := tokendef.GetAudience(challengeUnsafe)
-	if err != nil {
+	if err != nil || (expectedAudience != "" && cAud != expectedAudience) {
 		return nil
 	}
 

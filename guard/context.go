@@ -38,6 +38,14 @@ func OpenID(ctx context.Context) string {
 	return accessToken.OpenID()
 }
 
+func ChallengeToken(ctx context.Context) *tokendef.ChallengeToken {
+	tc := GetTokenContext(ctx)
+	if tc == nil {
+		return nil
+	}
+	return tc.ChallengeToken
+}
+
 // WithTokenContext 将 TokenContext 写入 context。
 func WithTokenContext(ctx context.Context, tc *TokenContext) context.Context {
 	return context.WithValue(ctx, tokenContextKey{}, tc)

@@ -67,11 +67,25 @@ func TestDetectTypeAndSATPayload(t *testing.T) {
 		}
 	})
 
-	t.Run("Challenge preserves business typ", func(t *testing.T) {
+	t.Run("Challenge preserves business typ and channel", func(t *testing.T) {
 		t.Parallel()
 		input := NewClaimsBuilder().Issuer("https://aegis.example/api").ClientID("atlas").
 			Audience("iris").ExpiresIn(time.Minute).
-			Build(NewChallengeTokenBuilder().Subject("user@example.com").Type("staff:verify"))
+			Build(NewChallengeTokenBuilder().Subject("user@example.com").Type("staff:verify").Channel(ChannelTypeEmailOTP))
+		wire, err := Build(input)
+		if err != nil {
+			t.Fatalf("Build() error = %v", err)
+		}
+		if got := DetectType(wire); got != TokenTypeChallenge {
+			t.Fatalf("DetectType() = %q, want %q", got, TokenTypeChallenge)
+		}
+	})
+
+	t.Run("Challenge with chn only is still detected", func(t *testing.T) {
+		t.Parallel()
+		input := NewClaimsBuilder().Issuer("https://aegis.example/api").ClientID("czwei").
+			Audience("iris").ExpiresIn(time.Minute).
+			Build(NewChallengeTokenBuilder().Subject("13800138000").Channel(ChannelTypeWechatMP))
 		wire, err := Build(input)
 		if err != nil {
 			t.Fatalf("Build() error = %v", err)
